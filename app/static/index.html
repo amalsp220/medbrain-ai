@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MedBRAIN AI</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="brand-mark">MB</div>
+        <div>
+          <div class="brand-title">MedBRAIN AI</div>
+          <div class="brand-subtitle">Medical encyclopedia assistant</div>
+        </div>
+      </div>
+
+      <button id="newSession" class="sidebar-action primary-button" type="button">New chat</button>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Your ID</div>
+        <div class="user-id-card">
+          <span id="userId" class="user-id">Creating...</span>
+          <button id="copyUserId" class="icon-button" type="button">Copy</button>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Restore chat</div>
+        <label class="sr-only" for="restoreUserId">Restore session</label>
+        <input id="restoreUserId" class="text-input" type="text" placeholder="Paste MB- user ID">
+        <button id="restoreSession" class="sidebar-action secondary-button" type="button">Open previous chat</button>
+      </div>
+
+      <div class="sidebar-section fill">
+        <div class="sidebar-label">Saved memory</div>
+        <div id="memoryList" class="memory-list">
+          <div class="memory-empty">No stored notes yet.</div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-label">Safety</div>
+        <p>Information only, not diagnosis. For severe symptoms or emergencies, seek urgent medical care.</p>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="workspace-header">
+        <div class="workspace-heading">
+          <div class="workspace-badge">Chat</div>
+          <h1>Ask MedBRAIN AI</h1>
+          <p>Medical answers grounded in your Gale encyclopedia PDF, with memory tied to your unique user ID.</p>
+        </div>
+        <div id="statusPill" class="status-pill">Checking system...</div>
+      </header>
+
+      <section id="conversationShell" class="conversation-shell">
+        <div id="messages" class="messages">
+          <section id="emptyState" class="empty-state">
+            <div class="empty-logo">MB</div>
+            <h2>How can I help with your medical question?</h2>
+            <p>Try symptoms, conditions, treatments, medicines, or medical terms.</p>
+            <div class="prompt-grid">
+              <button class="prompt-chip" type="button" data-prompt="What does the Gale encyclopedia say about asthma?">Ask about asthma</button>
+              <button class="prompt-chip" type="button" data-prompt="Explain the symptoms and treatment options for anemia.">Understand anemia</button>
+              <button class="prompt-chip" type="button" data-prompt="What are common causes of headaches and when should someone see a doctor?">Headache guidance</button>
+              <button class="prompt-chip" type="button" data-prompt="Tell me about diabetes in simple language.">Explain diabetes</button>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <div class="composer-wrap">
+        <form id="chatForm" class="composer">
+          <div class="composer-box">
+            <textarea id="messageInput" rows="1" placeholder="Message MedBRAIN AI"></textarea>
+            <button id="sendButton" class="send-button" type="submit" aria-label="Send">↑</button>
+          </div>
+          <div class="composer-meta">
+            <span>Medical info only. Not a substitute for a licensed doctor.</span>
+            <span>Enter to send, Shift+Enter for a new line</span>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <template id="messageTemplate">
+    <article class="message-row">
+      <div class="message-inner">
+        <div class="message-avatar"></div>
+        <div class="message-content">
+          <div class="message-role"></div>
+          <div class="message-bubble"></div>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
