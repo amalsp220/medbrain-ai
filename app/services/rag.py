@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import json
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from openai import OpenAI
+from openai import RateLimitError
 from pypdf import PdfReader
 
 
@@ -107,14 +109,27 @@ class MedicalRAGService:
             extracted.append({"page": page_number, "text": text.strip()})
         return extracted
 
-    def _embed_texts(self, texts: list[str], batch_size: int = 64) -> np.ndarray:
+    def _embed_texts(self, texts: list[str], batch_size: int = 16) -> np.ndarray:
         vectors: list[list[float]] = []
         for start in range(0, len(texts), batch_size):
             batch = texts[start : start + batch_size]
-            response = self.client.embeddings.create(
-                model=self.embedding_model,
-                input=batch,
-            )
+            response = None
+            for attempt in range(8):
+                try:
+                    response = self.client.embeddings.create(
+                        model=self.embedding_model,
+                        input=batch,
+                    )
+                    break
+                except RateLimitError:
+                    wait_seconds = min(12, 1.5 * (attempt + 1))
+                    time.sleep(wait_seconds)
+
+            if response is None:
+                raise RuntimeError(
+                    "Failed to create embeddings after multiple retries due to rate limits."
+                )
+
             vectors.extend(item.embedding for item in response.data)
 
         matrix = np.asarray(vectors, dtype=np.float32)
@@ -143,4 +158,3 @@ class MedicalRAGService:
                 )
             )
         return results
-

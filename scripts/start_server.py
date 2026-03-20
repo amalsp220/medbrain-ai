@@ -9,32 +9,35 @@ from app.services.rag import MedicalRAGService
 
 
 def build_index_if_possible() -> None:
-    service = MedicalRAGService(
-        pdf_path=settings.pdf_source_path,
-        index_path=settings.vector_index_path,
-        metadata_path=settings.vector_metadata_path,
-        embedding_model=settings.openai_embedding_model,
-        top_k=settings.top_k_results,
-        api_key=settings.openai_api_key,
-    )
+    try:
+        service = MedicalRAGService(
+            pdf_path=settings.pdf_source_path,
+            index_path=settings.vector_index_path,
+            metadata_path=settings.vector_metadata_path,
+            embedding_model=settings.openai_embedding_model,
+            top_k=settings.top_k_results,
+            api_key=settings.openai_api_key,
+        )
 
-    if service.indexed:
-        print("MedBRAIN AI: vector index already present.")
-        return
+        if service.indexed:
+            print("MedBRAIN AI: vector index already present.")
+            return
 
-    if not settings.pdf_source_path.exists():
-        print(f"MedBRAIN AI: PDF not found at {settings.pdf_source_path}.")
-        return
+        if not settings.pdf_source_path.exists():
+            print(f"MedBRAIN AI: PDF not found at {settings.pdf_source_path}.")
+            return
 
-    if not settings.openai_api_key:
-        print("MedBRAIN AI: OPENAI_API_KEY missing, skipping index build.")
-        return
+        if not settings.openai_api_key:
+            print("MedBRAIN AI: OPENAI_API_KEY missing, skipping index build.")
+            return
 
-    print("MedBRAIN AI: building vector index for first startup...")
-    result = service.build_index()
-    print(
-        f"MedBRAIN AI: indexed {result['pages']} pages into {result['chunks']} chunks."
-    )
+        print("MedBRAIN AI: building vector index for first startup...")
+        result = service.build_index()
+        print(
+            f"MedBRAIN AI: indexed {result['pages']} pages into {result['chunks']} chunks."
+        )
+    except Exception as exc:
+        print(f"MedBRAIN AI: startup indexing skipped due to error: {exc}")
 
 
 def main() -> None:
